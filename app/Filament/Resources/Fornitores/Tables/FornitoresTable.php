@@ -10,6 +10,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;  // Importante per il form nel modal
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -19,6 +20,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use pxlrbt\FilamentExcel\Actions\ExportAction;
 
@@ -108,9 +110,28 @@ class FornitoresTable
                     ->placeholder('Tutti')
                     ->trueLabel('Solo Dipendenti')
                     ->falseLabel('Solo P. IVA / Agenzie'),
-                Filter::make('dismessed_at')
+                Filter::make('attivo_alla_data')
+                    ->label('Attivo alla data')
+                    ->default(['attivo_alla_data' => now()->toDateString()])
+                    ->schema([
+                        DatePicker::make('attivo_alla_data')
+                            ->label('Attivo alla data')
+                            ->helperText('Esclude i produttori con data di dimissione precedente.'),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['attivo_alla_data'] ?? null,
+                        fn (Builder $query, string $date): Builder => $query->where(
+                            fn (Builder $query) => $query
+                                ->whereNull('dismissed_at')
+                                ->orWhereDate('dismissed_at', '>=', $date)
+                        )
+                    ))
+                    ->indicateUsing(fn (array $data): ?string => filled($data['attivo_alla_data'] ?? null)
+                        ? 'Attivo al '.Carbon::parse($data['attivo_alla_data'])->format('d/m/Y')
+                        : null),
+                Filter::make('dismissed_at')
                     ->label('Cessati')
-                    ->query(fn ($query) => $query->whereNotNull('dismessed_at')),
+                    ->query(fn ($query) => $query->whereNotNull('dismissed_at')),
             ])
             ->recordActions([
                 EditAction::make(),
