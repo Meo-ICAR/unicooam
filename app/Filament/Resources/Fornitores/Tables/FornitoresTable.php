@@ -116,22 +116,39 @@ class FornitoresTable
                     ->schema([
                         DatePicker::make('attivo_alla_data')
                             ->label('Attivo alla data')
-                            ->helperText('Esclude i produttori con data di dimissione precedente.'),
+                            ->helperText('Include chi collaborava già alla data (decorrenza OAM non successiva) ed esclude chi era già cessato.'),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query->when(
                         $data['attivo_alla_data'] ?? null,
-                        fn (Builder $query, string $date): Builder => $query->where(
-                            fn (Builder $query) => $query
-                                ->whereNull('dismissed_at')
-                                ->orWhereDate('dismissed_at', '>=', $date)
-                        )
+                        fn (Builder $query, string $date): Builder => $query
+                            ->where(
+                                fn (Builder $query) => $query
+                                    ->whereNull('oam_at')
+                                    ->orWhereDate('oam_at', '<=', $date)
+                            )
+                            ->where(
+                                fn (Builder $query) => $query
+                                    ->whereNull('dismissed_at')
+                                    ->orWhereDate('dismissed_at', '>=', $date)
+                            )
                     ))
                     ->indicateUsing(fn (array $data): ?string => filled($data['attivo_alla_data'] ?? null)
                         ? 'Attivo al '.Carbon::parse($data['attivo_alla_data'])->format('d/m/Y')
                         : null),
-                Filter::make('dismissed_at')
-                    ->label('Cessati')
-                    ->query(fn ($query) => $query->whereNotNull('dismissed_at')),
+                TernaryFilter::make('stato_cessazione')
+                    ->label('Stato')
+                    ->placeholder('Tutti')
+                    ->trueLabel('Attivi (ad oggi)')
+                    ->falseLabel('Cessati')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->where(
+                            fn (Builder $query) => $query
+                                ->whereNull('dismissed_at')
+                                ->orWhereDate('dismissed_at', '>', now())
+                        ),
+                        false: fn (Builder $query): Builder => $query->whereDate('dismissed_at', '<=', now()),
+                        blank: fn (Builder $query): Builder => $query,
+                    ),
             ])
             ->recordActions([
                 EditAction::make(),
