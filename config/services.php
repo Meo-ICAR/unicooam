@@ -17,6 +17,10 @@ return [
         'url' => env('UNICOPEC_API_URL'),
         'key' => env('BPM_BRIDGE_API_KEY'),
     ],
+    // Organigramma esposto a unicogdpr: chiave dedicata, distinta da quella del bridge.
+    'organigramma' => [
+        'api_key' => env('ORGANIGRAMMA_API_KEY'),
+    ],
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

@@ -4,9 +4,11 @@ use App\Http\Controllers\Api\CheckStatusApiController;
 use App\Http\Controllers\Api\DocumentScheduleSyncApiController;
 use App\Http\Controllers\Api\ModelFieldsApiController;
 use App\Http\Controllers\Api\ModelFieldValueApiController;
+use App\Http\Controllers\Api\OrganigrammaApiController;
 use App\Http\Controllers\Api\ProducerLookupApiController;
 use App\Http\Controllers\Api\ProducerTrainingSummaryApiController;
 use App\Http\Controllers\Api\UserLookupApiController;
+use App\Http\Middleware\VerifyOrganigrammaKey;
 use Illuminate\Support\Facades\Route;
 use Unico\Core\Bridge\Http\Middleware\CorrelationId;
 use Unico\Core\Bridge\Http\Middleware\VerifyBridgeKey;
@@ -42,3 +44,8 @@ Route::get('/checks/{command}', [CheckStatusApiController::class, 'show'])->name
 // personali dei produttori, quindi con la chiave X-Api-Key del bridge (BPM_BRIDGE_API_KEY): senza chiave risponde 503.
 Route::middleware([CorrelationId::class, VerifyBridgeKey::class, 'throttle:300,1'])
     ->get('/produttori/lookup', [ProducerLookupApiController::class, 'show'])->name('api.produttori.lookup');
+
+// Consumato da unicogdpr (altro server) per aggiornare periodicamente l'organigramma di una società. Contiene dati personali, quindi con la
+// chiave dedicata X-Api-Key (ORGANIGRAMMA_API_KEY): senza chiave risponde 503.
+Route::middleware([CorrelationId::class, VerifyOrganigrammaKey::class, 'throttle:60,1'])
+    ->get('/organigramma', [OrganigrammaApiController::class, 'index'])->name('api.organigramma.index');
