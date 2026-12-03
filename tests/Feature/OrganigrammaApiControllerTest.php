@@ -35,7 +35,7 @@ class OrganigrammaApiControllerTest extends TestCase
         $ancora = Client::query()->create(['name' => 'Ancora S.r.l.', 'is_person' => false, 'is_company' => true, 'vat_number' => '13933591003']);
 
         Employee::query()->create([
-            'company_id' => $races->id, 'name' => 'Cristina Zappia', 'email' => 'c@example.com', 'hiring_date' => '2026-01-01',
+            'company_id' => $races->id, 'name' => 'Cristina Zappia', 'first_name' => 'Cristina', 'last_name' => 'Zappia', 'email' => 'c@example.com', 'hiring_date' => '2026-01-01',
             'employee_roles' => ['contabile'], 'is_external' => true, 'employer_id' => $ancora->id, 'cf' => 'ZPPCST80A41F839X', 'is_active' => true,
         ]);
         Employee::query()->create(['company_id' => $other->id, 'name' => 'Di Altri', 'hiring_date' => '2026-01-01']);
@@ -44,6 +44,8 @@ class OrganigrammaApiControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'persone')
             ->assertJsonPath('persone.0.nominativo', 'Cristina Zappia')
+            ->assertJsonPath('persone.0.nome', 'Cristina')
+            ->assertJsonPath('persone.0.cognome', 'Zappia')
             ->assertJsonPath('persone.0.societa.partita_iva', '10282211001')
             ->assertJsonPath('persone.0.ruoli.0.nome', 'contabile')
             ->assertJsonPath('persone.0.esterno', true)

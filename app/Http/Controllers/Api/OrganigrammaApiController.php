@@ -66,6 +66,8 @@ class OrganigrammaApiController extends Controller
                     'partita_iva' => self::digits($company->vat_number ?: $company->piva),
                 ],
                 'nominativo' => $employee->name,
+                'nome' => $employee->first_name,
+                'cognome' => $employee->last_name,
                 'email' => $employee->email,
                 'telefono' => $employee->phone,
                 'ruoli' => collect($employee->employee_roles ?? [])->map(fn (string $role): array => [
