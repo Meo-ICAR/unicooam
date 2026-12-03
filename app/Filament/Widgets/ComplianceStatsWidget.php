@@ -6,7 +6,7 @@ use App\Filament\Resources\DocumentSchedules\DocumentScheduleResource;
 // use App\Models\CompanyInspection;
 use App\Models\AuditFinding;
 use App\Models\ComplaintRegistry;
-use App\Models\Document;
+use App\Models\DocumentSchedule;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -23,7 +23,7 @@ class ComplianceStatsWidget extends BaseWidget
                 ->description('Richiedono azione correttiva')
                 ->descriptionIcon('heroicon-m-clipboard-document-check')
                 ->color('danger'),
-            Stat::make('Documenti scaduti', Document::where('expires_at', '<', now())->whereNotNull('expires_at')->where('is_monitored', true)->count())
+            Stat::make('Documenti scaduti', DocumentSchedule::whereDate('expires_at', '<', now()->toDateString())->count())
                 ->description('Richiedono rinnovo')
                 ->descriptionIcon('heroicon-m-clipboard-document-check')
                 ->color('warning')

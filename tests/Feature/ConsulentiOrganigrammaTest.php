@@ -61,16 +61,62 @@ class ConsulentiOrganigrammaTest extends TestCase
         $employee = Employee::query()->create(['name' => 'Rossi Anna', 'hiring_date' => '2024-01-01']);
 
         Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
-            ->fillForm(['employer_id' => $ancora->id])
+            ->fillForm(['is_external' => true, 'employer_id' => $ancora->id])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->assertSame($ancora->id, $employee->fresh()->employer->id);
+
+        Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
+            ->fillForm(['is_external' => true, 'employer_id' => null])
+            ->call('save')
+            ->assertHasFormErrors(['employer_id' => 'required']);
+
+        Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
+            ->fillForm(['is_external' => false])
+            ->assertFormFieldIsHidden('employer_id');
 
         $fields = collect(Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])->instance()->form->getFlatFields())->keys()->values();
         $this->assertSame(
             ['hiring_date', 'employer_id', 'branch_id', 'coordinated_by_id', 'termination_date'],
             $fields->intersect(['hiring_date', 'employer_id', 'branch_id', 'coordinated_by_id', 'termination_date'])->values()->all(),
         );
+    }
+
+    public function test_the_ivass_registration_fields_follow_the_toggle_and_are_saved(): void
+    {
+        $employee = Employee::query()->create(['name' => 'Verdi Luca', 'hiring_date' => '2024-01-01']);
+
+        Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
+            ->fillForm(['is_ivass_registered' => false])
+            ->assertFormFieldIsHidden('ivass_at')
+            ->fillForm(['is_ivass_registered' => true, 'ivass' => 'E000123456', 'ivass_section' => 'B', 'ivass_at' => '2025-03-01'])
+            ->assertFormFieldIsVisible('ivass_dismissed_at')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $employee->refresh();
+        $this->assertSame('E000123456', $employee->ivass);
+        $this->assertSame('B', $employee->ivass_section);
+        $this->assertSame('2025-03-01', $employee->ivass_at->toDateString());
+
+        Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
+            ->assertFormSet(['is_ivass_registered' => true]);
+    }
+
+    public function test_the_employer_can_be_a_person_with_a_vat_number_but_not_a_private_person(): void
+    {
+        $ditta = Client::query()->create(['name' => 'Muscetti Gennaro', 'is_person' => true, 'is_company' => true]);
+        $privato = Client::query()->create(['name' => 'Bianchi Mario', 'is_person' => true, 'is_company' => false]);
+        $employee = Employee::query()->create(['name' => 'Rino Muscetti', 'hiring_date' => '2024-01-01', 'is_external' => true]);
+
+        Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
+            ->assertFormFieldExists('employer_id', fn ($field): bool => array_key_exists($ditta->id, $field->getOptions())
+                && ! array_key_exists($privato->id, $field->getOptions()))
+            ->fillForm(['employer_id' => $ditta->id])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($ditta->id, $employee->fresh()->employer_id);
     }
 }

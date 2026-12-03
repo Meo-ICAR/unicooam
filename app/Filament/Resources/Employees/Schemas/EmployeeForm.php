@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Employees\Schemas;
 
+use App\Models\Employee;
 use App\Models\EmployeeType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,6 +33,7 @@ class EmployeeForm
                             ->multiple()
                             ->options(
                                 EmployeeType::query()
+                                    ->orderBy('name')
                                     ->pluck('name', 'name')
                                     ->map(fn (string $name) => ucfirst($name))
                             )
@@ -48,7 +51,8 @@ class EmployeeForm
                             ->nullable()
                             ->maxLength(20),
                         Toggle::make('is_external')
-                            ->label('Collaboratore esterno'),
+                            ->label('Collaboratore esterno')
+                            ->live(),
 
                     ]),
                 // Informazioni Lavorative
@@ -61,10 +65,11 @@ class EmployeeForm
                         Select::make('employer_id')
                             ->label('Datore di lavoro')
                             ->helperText('Società o studio per cui lavora (es. Ancora S.r.l.).')
-                            ->relationship('employer', 'name', fn (Builder $query) => $query->where('is_person', false))
+                            ->relationship('employer', 'name', fn (Builder $query) => $query->where('is_company', true))
                             ->searchable()
                             ->preload()
-                            ->nullable(),
+                            ->visible(fn (Get $get): bool => (bool) $get('is_external'))
+                            ->required(fn (Get $get): bool => (bool) $get('is_external')),
                         Select::make('branch_id')
                             ->label('Sede')
                             ->relationship('branch', 'name')
@@ -85,6 +90,7 @@ class EmployeeForm
                 // Dati OAM e RUI
                 Section::make('Dati OAM e RUI')
                     ->description('Informazioni per iscrizioni OAM e RUI')
+                    ->columns(4)
                     ->schema([
                         Toggle::make('numero_iscrizione_rui')
                             ->label('Iscritto OAM')
@@ -109,6 +115,31 @@ class EmployeeForm
                             ->label('Data Cancellazione OAM')
                             ->nullable()
                             ->visible(fn (callable $get) => $get('numero_iscrizione_rui')),
+                        Toggle::make('is_ivass_registered')
+                            ->label('Iscritto IVASS')
+                            ->live()
+                            ->dehydrated(false)
+                            ->afterStateHydrated(fn (Toggle $component, ?Employee $record): mixed => $component->state(
+                                filled($record?->ivass) || $record?->ivass_at !== null || $record?->ivass_dismissed_at !== null
+                            )),
+                        TextInput::make('ivass')
+                            ->label('Numero iscrizione IVASS')
+                            ->maxLength(100)
+                            ->nullable()
+                            ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
+                        Select::make('ivass_section')
+                            ->label('Sezione IVASS')
+                            ->options(['A' => 'A', 'B' => 'B', 'C' => 'C', 'D' => 'D', 'E' => 'E'])
+                            ->nullable()
+                            ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
+                        DatePicker::make('ivass_at')
+                            ->label('Data Iscrizione IVASS')
+                            ->nullable()
+                            ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
+                        DatePicker::make('ivass_dismissed_at')
+                            ->label('Data Cancellazione IVASS')
+                            ->nullable()
+                            ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
                     ])
                     ->columnSpanFull(),
             ]);
