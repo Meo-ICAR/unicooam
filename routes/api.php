@@ -4,10 +4,12 @@ use App\Http\Controllers\Api\CheckStatusApiController;
 use App\Http\Controllers\Api\DocumentScheduleSyncApiController;
 use App\Http\Controllers\Api\ModelFieldsApiController;
 use App\Http\Controllers\Api\ModelFieldValueApiController;
+use App\Http\Controllers\Api\NomineStatoApiController;
 use App\Http\Controllers\Api\OrganigrammaApiController;
 use App\Http\Controllers\Api\ProducerLookupApiController;
 use App\Http\Controllers\Api\ProducerTrainingSummaryApiController;
 use App\Http\Controllers\Api\UserLookupApiController;
+use App\Http\Middleware\VerifyNomineStatoKey;
 use App\Http\Middleware\VerifyOrganigrammaKey;
 use Illuminate\Support\Facades\Route;
 use Unico\Core\Bridge\Http\Middleware\CorrelationId;
@@ -49,3 +51,8 @@ Route::middleware([CorrelationId::class, VerifyBridgeKey::class, 'throttle:300,1
 // chiave dedicata X-Api-Key (ORGANIGRAMMA_API_KEY): senza chiave risponde 503.
 Route::middleware([CorrelationId::class, VerifyOrganigrammaKey::class, 'throttle:60,1'])
     ->get('/organigramma', [OrganigrammaApiController::class, 'index'])->name('api.organigramma.index');
+
+// Consumato da unicogdpr per mostrare lo stato delle nomine privacy inviate dallo scadenziario. Chiave dedicata X-Api-Key
+// (NOMINE_STATO_API_KEY): senza chiave risponde 503.
+Route::middleware([CorrelationId::class, VerifyNomineStatoKey::class, 'throttle:60,1'])
+    ->get('/nomine/stato', [NomineStatoApiController::class, 'index'])->name('api.nomine.stato');

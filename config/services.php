@@ -21,6 +21,13 @@ return [
     'organigramma' => [
         'api_key' => env('ORGANIGRAMMA_API_KEY'),
     ],
+    // Nomine privacy: lette da unicogdpr (url e chiave di lettura) e stato esposto a unicogdpr con una chiave dedicata.
+    'nomine' => [
+        'url' => env('NOMINE_API_URL'),
+        'key' => env('NOMINE_API_KEY'),
+        'stato_api_key' => env('NOMINE_STATO_API_KEY'),
+        'partita_iva' => env('NOMINE_PARTITA_IVA', '10282211001'),
+    ],
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
