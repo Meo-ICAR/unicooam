@@ -116,11 +116,6 @@
             "options": {
                 "symlink": true
             }
-        },
-        {
-            "name": "unico-core",
-            "type": "vcs",
-            "url": "https://github.com/Meo-ICAR/unico-core"
         }
     ]
 }

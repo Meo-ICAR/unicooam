@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fa5547deea104a82bd74a2f1b9c83201",
+    "content-hash": "b2a5d12f68105c5d00ba41ee6cb5f866",
     "packages": [
         {
             "name": "alizharb/filament-activity-log",
@@ -4592,7 +4592,7 @@
             "dist": {
                 "type": "path",
                 "url": "../unico-core",
-                "reference": "069fba79627469bab4d5eaed67d42668abf8a7ec"
+                "reference": "17be3b29b2685948e5e7ad33a3535db4a04e5802"
             },
             "require": {
                 "filament/filament": "^5.10",
