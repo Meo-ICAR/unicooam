@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnagraficheApiController;
 use App\Http\Controllers\Api\CheckStatusApiController;
 use App\Http\Controllers\Api\DocumentScheduleSyncApiController;
 use App\Http\Controllers\Api\ModelFieldsApiController;
@@ -51,6 +52,12 @@ Route::middleware([CorrelationId::class, VerifyBridgeKey::class, 'throttle:300,1
 // chiave dedicata X-Api-Key (ORGANIGRAMMA_API_KEY): senza chiave risponde 503.
 Route::middleware([CorrelationId::class, VerifyOrganigrammaKey::class, 'throttle:60,1'])
     ->get('/organigramma', [OrganigrammaApiController::class, 'index'])->name('api.organigramma.index');
+
+// Agenti (fornitoris) e mandatari (clientis) di una società, per unicogdpr: stessa chiave dell'organigramma.
+Route::middleware([CorrelationId::class, VerifyOrganigrammaKey::class, 'throttle:60,1'])->group(function (): void {
+    Route::get('/agenti', [AnagraficheApiController::class, 'agenti'])->name('api.agenti.index');
+    Route::get('/mandatari', [AnagraficheApiController::class, 'mandatari'])->name('api.mandatari.index');
+});
 
 // Consumato da unicogdpr per mostrare lo stato delle nomine privacy inviate dallo scadenziario. Chiave dedicata X-Api-Key
 // (NOMINE_STATO_API_KEY): senza chiave risponde 503.
