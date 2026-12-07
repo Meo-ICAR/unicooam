@@ -15,7 +15,8 @@ class OrganigrammaApiController extends Controller
     /**
      * Consumato da unicogdpr (app separata, altro server) per aggiornare l'organigramma di una società: unicogdpr non legge il
      * database di questa app, chiede qui. Contiene dati personali dei dipendenti e dei consulenti, quindi serve la chiave
-     * X-Api-Key dedicata (ORGANIGRAMMA_API_KEY); non restituisce codici fiscali né altri dati non necessari alla privacy.
+     * X-Api-Key dedicata (ORGANIGRAMMA_API_KEY). Restituisce codice fiscale e dati di iscrizione OAM, necessari a compilare le nomine (art. 29
+     * GDPR) dei dipendenti; nessun altro dato non necessario alla privacy.
      *
      * Parametri: `partita_iva` (solo della società indicata), `aggiornati_dal` (data o data e ora: solo i record modificati da
      * allora, per la sincronizzazione periodica), `con_eliminati=1` (include anche i record eliminati, con `eliminato` vero, perché
@@ -70,6 +71,13 @@ class OrganigrammaApiController extends Controller
                 'cognome' => $employee->last_name,
                 'email' => $employee->email,
                 'telefono' => $employee->phone,
+                'codice_fiscale' => $employee->tax_code ?: $employee->cf,
+                'oam' => [
+                    'codice' => $employee->oam_code ?: $employee->oam,
+                    'nome' => $employee->oam_name,
+                    'data_iscrizione' => $employee->oam_at?->toDateString(),
+                    'data_cancellazione' => $employee->oam_dismissed_at?->toDateString(),
+                ],
                 'ruoli' => collect($employee->employee_roles ?? [])->map(fn (string $role): array => [
                     'nome' => $role,
                     'codice' => $roleTypes->get($role)?->code,

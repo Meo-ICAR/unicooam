@@ -27,7 +27,7 @@ class OrganigrammaApiControllerTest extends TestCase
         $this->getJson('/api/organigramma', ['X-Api-Key' => 'sbagliata'])->assertStatus(401);
     }
 
-    public function test_it_returns_the_organigramma_of_the_requested_company_without_tax_codes(): void
+    public function test_it_returns_the_organigramma_of_the_requested_company_with_tax_code_and_oam(): void
     {
         config(['services.organigramma.api_key' => 'chiave-giusta']);
         $races = Company::factory()->create(['name' => 'Races Finance S.r.l.', 'vat_number' => 'IT10282211001']);
@@ -36,11 +36,11 @@ class OrganigrammaApiControllerTest extends TestCase
 
         Employee::query()->create([
             'company_id' => $races->id, 'name' => 'Cristina Zappia', 'first_name' => 'Cristina', 'last_name' => 'Zappia', 'email' => 'c@example.com', 'hiring_date' => '2026-01-01',
-            'employee_roles' => ['contabile'], 'is_external' => true, 'employer_id' => $ancora->id, 'cf' => 'ZPPCST80A41F839X', 'is_active' => true,
+            'employee_roles' => ['contabile'], 'is_external' => true, 'employer_id' => $ancora->id, 'cf' => 'ZPPCST80A41F839X', 'oam_code' => 'A12345', 'oam_at' => '2024-03-01', 'is_active' => true,
         ]);
         Employee::query()->create(['company_id' => $other->id, 'name' => 'Di Altri', 'hiring_date' => '2026-01-01']);
 
-        $response = $this->getJson('/api/organigramma?partita_iva=10282211001', ['X-Api-Key' => 'chiave-giusta'])
+        $this->getJson('/api/organigramma?partita_iva=10282211001', ['X-Api-Key' => 'chiave-giusta'])
             ->assertOk()
             ->assertJsonCount(1, 'persone')
             ->assertJsonPath('persone.0.nominativo', 'Cristina Zappia')
@@ -50,9 +50,11 @@ class OrganigrammaApiControllerTest extends TestCase
             ->assertJsonPath('persone.0.ruoli.0.nome', 'contabile')
             ->assertJsonPath('persone.0.esterno', true)
             ->assertJsonPath('persone.0.datore_di_lavoro.partita_iva', '13933591003')
-            ->assertJsonPath('persone.0.data_inizio', '2026-01-01');
-
-        $this->assertStringNotContainsString('ZPPCST80A41F839X', $response->getContent());
+            ->assertJsonPath('persone.0.data_inizio', '2026-01-01')
+            ->assertJsonPath('persone.0.codice_fiscale', 'ZPPCST80A41F839X')
+            ->assertJsonPath('persone.0.oam.codice', 'A12345')
+            ->assertJsonPath('persone.0.oam.data_iscrizione', '2024-03-01')
+            ->assertJsonPath('persone.0.oam.data_cancellazione', null);
     }
 
     public function test_deleted_records_only_come_with_the_flag_and_updates_can_be_incremental(): void
