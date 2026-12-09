@@ -96,21 +96,21 @@ class EmployeeForm
                             ->label('Iscritto OAM')
                             ->reactive(),
                         TextInput::make('oam')
-                            ->label('Numero iscrizione OAM')
+                            ->label('N. iscrizione')
                             ->maxLength(50)
                             ->nullable()
                             ->visible(fn (Get $get): bool => (bool) $get('numero_iscrizione_rui')),
                         DatePicker::make('oam_at')
-                            ->label('Data Iscrizione OAM')
+                            ->label('Iscrizione')
                             ->nullable()
                             ->visible(fn (callable $get) => $get('numero_iscrizione_rui')),
                         TextInput::make('oam_name')
-                            ->label('Nome OAM')
+                            ->label('Nome')
                             ->maxLength(255)
                             ->nullable()
                             ->visible(fn (callable $get) => $get('numero_iscrizione_rui')),
                         DatePicker::make('oam_dismissed_at')
-                            ->label('Data Cancellazione OAM')
+                            ->label('Cancellazione')
                             ->nullable()
                             ->visible(fn (callable $get) => $get('numero_iscrizione_rui')),
                         Toggle::make('is_ivass_registered')
@@ -121,21 +121,21 @@ class EmployeeForm
                                 filled($record?->ivass) || $record?->ivass_at !== null || $record?->ivass_dismissed_at !== null
                             )),
                         TextInput::make('ivass')
-                            ->label('Numero iscrizione IVASS')
+                            ->label('N. iscrizione')
                             ->maxLength(100)
                             ->nullable()
                             ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
                         Select::make('ivass_section')
-                            ->label('Sezione IVASS')
+                            ->label('Sezione')
                             ->options(['A' => 'A', 'B' => 'B', 'C' => 'C', 'D' => 'D', 'E' => 'E'])
                             ->nullable()
                             ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
                         DatePicker::make('ivass_at')
-                            ->label('Data Iscrizione IVASS')
+                            ->label('Iscrizione')
                             ->nullable()
                             ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
                         DatePicker::make('ivass_dismissed_at')
-                            ->label('Data Cancellazione IVASS')
+                            ->label('Cancellazione')
                             ->nullable()
                             ->visible(fn (Get $get): bool => (bool) $get('is_ivass_registered')),
                     ])
