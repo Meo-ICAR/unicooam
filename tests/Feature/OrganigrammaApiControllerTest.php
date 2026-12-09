@@ -36,7 +36,7 @@ class OrganigrammaApiControllerTest extends TestCase
 
         Employee::query()->create([
             'company_id' => $races->id, 'name' => 'Cristina Zappia', 'first_name' => 'Cristina', 'last_name' => 'Zappia', 'email' => 'c@example.com', 'hiring_date' => '2026-01-01',
-            'employee_roles' => ['contabile'], 'is_external' => true, 'employer_id' => $ancora->id, 'cf' => 'ZPPCST80A41F839X', 'oam_code' => 'A12345', 'oam_at' => '2024-03-01', 'is_active' => true,
+            'employee_roles' => ['contabile'], 'is_external' => true, 'employer_id' => $ancora->id, 'cf' => 'ZPPCST80A41F839X', 'oam_code' => 'A12345', 'oam_at' => '2024-03-01', 'ivass' => 'E000123456', 'ivass_section' => 'E', 'ivass_at' => '2024-04-02', 'is_active' => true,
         ]);
         Employee::query()->create(['company_id' => $other->id, 'name' => 'Di Altri', 'hiring_date' => '2026-01-01']);
 
@@ -53,7 +53,11 @@ class OrganigrammaApiControllerTest extends TestCase
             ->assertJsonPath('persone.0.data_inizio', '2026-01-01')
             ->assertJsonPath('persone.0.oam.codice', 'A12345')
             ->assertJsonPath('persone.0.oam.data_iscrizione', '2024-03-01')
-            ->assertJsonPath('persone.0.oam.data_cancellazione', null);
+            ->assertJsonPath('persone.0.oam.data_cancellazione', null)
+            ->assertJsonPath('persone.0.ivass.numero', 'E000123456')
+            ->assertJsonPath('persone.0.ivass.sezione', 'E')
+            ->assertJsonPath('persone.0.ivass.data_iscrizione', '2024-04-02')
+            ->assertJsonPath('persone.0.ivass.data_cancellazione', null);
 
         $this->assertStringNotContainsString('ZPPCST80A41F839X', $response->getContent());
     }

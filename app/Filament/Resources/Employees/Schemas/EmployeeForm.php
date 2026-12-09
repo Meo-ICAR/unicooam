@@ -90,22 +90,20 @@ class EmployeeForm
                 // Dati OAM e RUI
                 Section::make('Dati OAM e RUI')
                     ->description('Informazioni per iscrizioni OAM e RUI')
-                    ->columns(4)
+                    ->columns(5)
                     ->schema([
                         Toggle::make('numero_iscrizione_rui')
                             ->label('Iscritto OAM')
                             ->reactive(),
+                        TextInput::make('oam')
+                            ->label('Numero iscrizione OAM')
+                            ->maxLength(50)
+                            ->nullable()
+                            ->visible(fn (Get $get): bool => (bool) $get('numero_iscrizione_rui')),
                         DatePicker::make('oam_at')
                             ->label('Data Iscrizione OAM')
                             ->nullable()
                             ->visible(fn (callable $get) => $get('numero_iscrizione_rui')),
-                        /*
-                            TextInput::make('oam')
-                            ->label('Numero Iscrizione OAM')
-                            ->maxLength(50)
-                            ->visible(fn (callable $get) => $get('numero_iscrizione_rui'))
-                            ->nullable(),
-*/
                         TextInput::make('oam_name')
                             ->label('Nome OAM')
                             ->maxLength(255)

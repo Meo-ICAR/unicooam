@@ -77,6 +77,12 @@ class OrganigrammaApiController extends Controller
                     'data_iscrizione' => $employee->oam_at?->toDateString(),
                     'data_cancellazione' => $employee->oam_dismissed_at?->toDateString(),
                 ],
+                'ivass' => [
+                    'numero' => $employee->ivass,
+                    'sezione' => $employee->ivass_section,
+                    'data_iscrizione' => $employee->ivass_at?->toDateString(),
+                    'data_cancellazione' => $employee->ivass_dismissed_at?->toDateString(),
+                ],
                 'ruoli' => collect($employee->employee_roles ?? [])->map(fn (string $role): array => [
                     'nome' => $role,
                     'codice' => $roleTypes->get($role)?->code,

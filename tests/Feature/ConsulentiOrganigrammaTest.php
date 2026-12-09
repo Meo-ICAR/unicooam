@@ -83,6 +83,21 @@ class ConsulentiOrganigrammaTest extends TestCase
         );
     }
 
+    public function test_the_oam_registration_number_follows_the_toggle_and_is_saved(): void
+    {
+        $employee = Employee::query()->create(['name' => 'Rossi Mario', 'hiring_date' => '2024-01-01']);
+
+        Livewire::test(EditEmployee::class, ['record' => $employee->getKey()])
+            ->fillForm(['numero_iscrizione_rui' => false])
+            ->assertFormFieldIsHidden('oam')
+            ->fillForm(['numero_iscrizione_rui' => true, 'oam' => 'A123456', 'oam_at' => '2025-03-01'])
+            ->assertFormFieldIsVisible('oam')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('A123456', $employee->refresh()->oam);
+    }
+
     public function test_the_ivass_registration_fields_follow_the_toggle_and_are_saved(): void
     {
         $employee = Employee::query()->create(['name' => 'Verdi Luca', 'hiring_date' => '2024-01-01']);
