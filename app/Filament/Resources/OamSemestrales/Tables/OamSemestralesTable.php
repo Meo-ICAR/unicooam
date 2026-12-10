@@ -11,12 +11,14 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\Summarizers\Sum;
+use Filament\Tables\Columns\Summarizers\Summarizer;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
 
 class OamSemestralesTable
@@ -72,7 +74,16 @@ class OamSemestralesTable
                     ->getStateUsing(fn (OamSemestrale $record): ?bool => OamCode::isIstitutoConvenzionato((string) $record->abi_name, (string) $record->prodotto_creditizio) ?: null)
                     ->icon(fn (?bool $state): ?string => $state ? 'heroicon-o-check-circle' : null)
                     ->color('success')
-                    ->alignCenter(),
+                    ->alignCenter()
+                    // Nelle righe di raggruppamento e nel riepilogo: numero di finanziatori convenzionati
+                    // per il prodotto (o per tutti i prodotti dell'elenco, senza doppi conteggi).
+                    ->summarize(
+                        Summarizer::make()
+                            ->label('')
+                            ->using(fn (QueryBuilder $query): int => OamCode::countConvenzioniPerProdotti(
+                                (clone $query)->whereNotNull('prodotto_creditizio')->distinct()->pluck('prodotto_creditizio')->all()
+                            ))
+                    ),
 
                 TextColumn::make('pratiche_intermediate')
                     ->label('Intermediate')

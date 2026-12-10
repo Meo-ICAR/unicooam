@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\OamSemestrales\Pages\ListOamSemestrales;
 use App\Models\Company;
+use App\Models\OamCode;
 use App\Models\OamSemestrale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -94,5 +95,18 @@ class OamSemestralesOnlySummaryToggleTest extends TestCase
             ['A.1 Mutui', 'A.2 Cessioni', 'A.4bis TFS', 'A.10 Credito personale', 'Segnalazione Mutuo'],
             $query->pluck('prodotto_creditizio')->all(),
         );
+    }
+
+    public function test_summary_view_shows_the_convenzioni_summarizer_without_errors(): void
+    {
+        Company::factory()->create();
+        $this->actingAs(User::factory()->create());
+
+        $this->assertSame(0, OamCode::countConvenzioniPerProdotto('A.9 Inesistente'));
+        $this->assertSame(0, OamCode::countConvenzioniPerProdotti([]));
+
+        Livewire::test(ListOamSemestrales::class)
+            ->callAction('toggleOnlySummary')
+            ->assertSuccessful();
     }
 }

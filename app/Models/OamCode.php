@@ -51,7 +51,17 @@ class OamCode extends CoreOamCode
      */
     public static function countConvenzioniPerProdotto(string $prodottoCreditizio): int
     {
-        return static::where('description', $prodottoCreditizio)
+        return static::countConvenzioniPerProdotti([$prodottoCreditizio]);
+    }
+
+    /**
+     * Finanziatori distinti convenzionati per almeno uno dei prodotti indicati.
+     *
+     * @param  list<string>  $prodottiCreditizi
+     */
+    public static function countConvenzioniPerProdotti(array $prodottiCreditizi): int
+    {
+        return static::whereIn('description', $prodottiCreditizi)
             ->get()
             ->flatMap(fn (self $oamCode) => $oamCode->clienti()->pluck('clientis.id'))
             ->unique()
