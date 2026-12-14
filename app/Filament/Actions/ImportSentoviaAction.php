@@ -2,6 +2,7 @@
 
 namespace App\Filament\Actions;
 
+use App\Services\CompanyResolver;
 use App\Services\ImportSentoviaService;
 use App\ValueObjects\OamSemester;
 use Filament\Actions\Action;
@@ -30,6 +31,7 @@ class ImportSentoviaAction extends Action
             ->modalHeading('Importa Pratiche da Sentovia')
             ->modalDescription(fn (): string => 'ATTENZIONE! Tutte le modifiche manuali del semestre saranno rimosse. Carica i due file estratti da Sentovia (testo separato da tabulazioni): vengono importati nel semestre '.OamSemester::current()->label().'.')
             ->modalWidth('md')
+            ->visible(fn (): bool => strcasecmp((string) app(CompanyResolver::class)->resolve()->crm, 'Sentovia') === 0)
             ->schema([
                 FileUpload::make('pratiche')
                     ->label('File pratiche')
