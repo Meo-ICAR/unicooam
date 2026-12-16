@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Unico\Core\Models\TipoProdotto;
 
 /**
@@ -27,6 +28,45 @@ class ListinoProvvigionale extends Model
         'is_active' => 'boolean',
         'value' => 'decimal:4',
     ];
+
+    /** Voci di compenso per prodotto (id di `tipoprodotto`) dei listini all'1%. */
+    public const VOCI_PER_PRODOTTO = [
+        7 => ['standard', 'special'],
+        9 => ['standard', 'special'],
+        16 => ['banca'],
+        13 => ['banca', 'mediazione', 'polizza'],
+        5 => ['consulenza'],
+        15 => ['premio', 'brokeraggio'],
+    ];
+
+    /**
+     * Listini con tutte le voci all'1%, uno per prodotto (creati se mancano): il punto di partenza di un produttore nuovo.
+     *
+     * @return Collection<int, self>
+     */
+    public static function listiniUnPercento(): Collection
+    {
+        return collect(self::VOCI_PER_PRODOTTO)->map(function (array $voci, int $tipoprodottoId) {
+            $listino = self::firstOrCreate(
+                ['code' => 'UNO-'.$tipoprodottoId, 'coordinamento' => false],
+                [
+                    'name' => (TipoProdotto::find($tipoprodottoId)?->name ?? 'Prodotto '.$tipoprodottoId).' 1%',
+                    'tipoprodotto_id' => $tipoprodottoId,
+                    'value' => 1,
+                    'is_active' => true,
+                ],
+            );
+
+            foreach ($voci as $voce) {
+                ListinoProvvigionaleVoce::firstOrCreate(
+                    ['listino_provvigionale_id' => $listino->id, 'voce' => $voce],
+                    ['percentuale' => 1, 'precaricato' => 0],
+                );
+            }
+
+            return $listino;
+        })->values();
+    }
 
     public function tipoprodotto(): BelongsTo
     {

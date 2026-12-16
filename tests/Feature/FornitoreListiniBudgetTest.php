@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\Fornitores\FornitoreResource;
 use App\Filament\Resources\Fornitores\RelationManagers\BudgetRelationManager;
 use App\Filament\Resources\Fornitores\RelationManagers\ListiniProvvigionaliRelationManager;
+use App\Models\Fornitore;
 use App\Models\ListinoProvvigionale;
 use Tests\TestCase;
 
@@ -34,5 +35,24 @@ class FornitoreListiniBudgetTest extends TestCase
         $this->assertSame(80.0, $listino->percentuale('standard'));
         $this->assertSame(50.0, $listino->percentuale('special'));
         $this->assertNull($listino->percentuale('banca'));
+    }
+
+    public function test_un_produttore_nuovo_parte_con_budget_a_100000_e_listini_all_1_percento(): void
+    {
+        $fornitore = Fornitore::create(['name' => 'PRODUTTORE DI PROVA '.uniqid()]);
+
+        try {
+            $budget = $fornitore->budget()->get();
+            $this->assertCount(count(Fornitore::PRODOTTI_BUDGET), $budget);
+            $this->assertTrue($budget->every(fn ($b) => (float) $b->importo === 100000.0 && $b->anno === (int) now()->year));
+
+            $listini = $fornitore->listiniAssegnati()->with('listino.voci')->get();
+            $this->assertCount(count(ListinoProvvigionale::VOCI_PER_PRODOTTO), $listini);
+            $this->assertTrue($listini->every(fn ($l) => $l->listino->voci->every(fn ($v) => (float) $v->percentuale === 1.0)));
+        } finally {
+            $fornitore->budget()->delete();
+            $fornitore->listiniAssegnati()->delete();
+            $fornitore->forceDelete();
+        }
     }
 }
