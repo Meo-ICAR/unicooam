@@ -41,6 +41,18 @@ class Fornitore extends CoreFornitore
         return static::where('name', $name)->first()?->nome;
     }
 
+    /** Listini provvigionali assegnati al produttore (applicati da unicofinance). */
+    public function listiniAssegnati(): HasMany
+    {
+        return $this->hasMany(FornitoreListino::class, 'fornitori_id');
+    }
+
+    /** Budget stimato per prodotto e anno. */
+    public function budget(): HasMany
+    {
+        return $this->hasMany(FornitoreBudget::class, 'fornitori_id');
+    }
+
     public function websites(): MorphMany
     {
         return $this->morphMany(Website::class, 'websiteable');

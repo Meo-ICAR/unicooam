@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\OamSemestrales\Pages;
 
 use App\Filament\Actions\ImportOamAction;
-use App\Filament\Actions\ImportSentoviaAction;
 use App\Filament\Exports\Sheets\M510AnagraficaSheet;
 use App\Filament\Exports\Sheets\M510EconomicoBaseSheet;
 use App\Filament\Exports\Sheets\M510EconomicoOldSheet;
@@ -152,7 +151,6 @@ class ListOamSemestrales extends ListRecords
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('info'),
 
-            ImportSentoviaAction::make(),
 
             // --- SINGOLI FOGLI ISOLATI ---
             Action::make('Base')

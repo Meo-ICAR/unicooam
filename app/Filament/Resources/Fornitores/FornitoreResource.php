@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Fornitores;
 use App\Filament\Resources\Fornitores\Pages\CreateFornitore;
 use App\Filament\Resources\Fornitores\Pages\EditFornitore;
 use App\Filament\Resources\Fornitores\Pages\ListFornitores;
+use App\Filament\Resources\Fornitores\RelationManagers\BudgetRelationManager;
+use App\Filament\Resources\Fornitores\RelationManagers\ListiniProvvigionaliRelationManager;
 use App\Filament\Resources\Fornitores\Schemas\FornitoreForm;
 use App\Filament\Resources\Fornitores\Tables\FornitoresTable;
 use App\Filament\Resources\RelationManagers\BranchesRelationManager;
@@ -55,6 +57,8 @@ class FornitoreResource extends Resource
     {
         return [
             DocumentsRelationManager::class,
+            ListiniProvvigionaliRelationManager::class,
+            BudgetRelationManager::class,
             //   InspectionsRelationManager::class,
             WebsitesRelationManager::class,
             BranchesRelationManager::class,
